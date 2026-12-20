@@ -1,0 +1,18 @@
+{
+  "name": "morgana",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Uma aventura felina em terceira pessoa com Three.js e Blender",
+  "license": "SEE LICENSE IN DIREITOS.md",
+  "author": "darwimmusic",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node teste_casa.mjs && node teste_controle.mjs && node teste_percurso.mjs && node teste_vida.mjs && node teste_descanso.mjs && node teste_expressao.mjs",
+    "scene": "node exportar-luz.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.11",
+    "three": "^0.180.0"
+  }
+}

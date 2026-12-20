@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morgana · De casa ao jardim</title>
+<style>
+:root{font:14px "Segoe UI",sans-serif;color:#fffaf1;--gold:#ffce7c;--glass:#172a27d9}
+body{background:#293b34;margin:0;overflow:hidden;user-select:none}
+*{box-sizing:border-box}
+canvas,.shade{position:fixed;inset:0;display:block;width:100%;height:100%}
+canvas{cursor:none;touch-action:none;outline:none}
+.cursor canvas{cursor:default}
+.shade{pointer-events:none;background:linear-gradient(180deg,#101a1ac2,transparent 17%,transparent 78%,#181611aa)}
+header,footer{position:fixed;display:flex;align-items:center;justify-content:space-between;left:2.5vw;right:2.5vw;pointer-events:none;gap:8px}
+header{top:3vh}footer{bottom:3.6vh}
+.row,.brand,.guide,button{display:flex;align-items:center;gap:9px}
+.brand{gap:13px;text-shadow:0 1px 8px #101a1a80}
+.brand b{font-size:14px;letter-spacing:.24em;font-weight:600}
+.brand small{display:block;color:#fffc;margin-top:3px;font-size:12px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.brand svg{width:39px;height:39px;stroke-width:1.34}
+button{border:1px solid transparent;justify-content:center;color:inherit;font:inherit;background:none;cursor:pointer;border-radius:24px;pointer-events:auto;padding:0 14px;height:40px;transition:background .16s}
+button:hover,button:focus-visible{background:#fff2;border-color:#fff5}
+button[aria-pressed=true]{background:#fce5b9;color:#293a34}
+.tools{gap:1px}.tools button{padding:0 10px;min-width:39px;font-weight:500}
+#goal{position:fixed;top:3.5vh;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;color:#fff9e8;text-shadow:0 1px 5px #130c12a3;font-size:13px;font-weight:600}
+.track{display:flex;gap:6px}i{width:8px;height:8px;border-radius:50%;display:block;background:#fff4;border:1px solid #fff7}
+i.done{background:var(--gold);border-color:var(--gold);box-shadow:0 0 7px #ffb74f80}
+.guide{font-size:12px;gap:6px;text-shadow:0 1px 3px #20140080}
+.guide span{margin-right:10px}
+kbd{font:600 11px "Segoe UI";padding:4px 6px;border:1px solid #fff8;background:#1817121a;border-radius:6px;line-height:1.18;min-width:22px;text-align:center}
+.glass{background:var(--glass);box-shadow:0 2px 11px #24100021;backdrop-filter:blur(14px);border:1px solid #fff2}
+.actions{gap:5px}.actions button{height:40px;gap:7px;font-weight:500;font-size:13px}
+#pins{pointer-events:none;position:fixed;inset:0}
+.pin{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:21px;height:21px;border:2px solid #fff8df;border-radius:50%;background:#1425228c;box-shadow:0 2px 9px #160c087d}
+.pin span{width:7px;height:7px;border-radius:50%;background:#ffe397}
+.pin b{display:none;position:absolute;bottom:26px;background:#162d27ec;color:#fff4ce;font-size:12px;line-height:23px;padding:1px 10px;border-radius:13px;font-weight:600}
+.pin.chosen{width:29px;height:29px;border-color:#ffe5a7;box-shadow:0 0 0 5px #ffda7b60,0 2px 8px #27180a7a}
+.pin.chosen b{display:block;bottom:31px}
+.clean #pins{display:none}
+#message,#hint{pointer-events:none;position:fixed;left:50%;transform:translate(-50%,-100%);white-space:nowrap}
+#hint{bottom:11.5vh;font-size:12px;text-shadow:0 1px 5px #13110f,0 1px 8px #13110f}#message{top:19vh;border-radius:24px;padding:10px 20px;max-width:95vw;text-align:center}
+[hidden],.clean header,.clean footer,.clean .shade,.clean #hint,.clean #goal,.clean #message{display:none!important}
+#poses{position:fixed;right:3vw;bottom:calc(3.6vh + 52px);padding:8px;border-radius:20px;min-width:192px}
+#poses button{width:100%;text-align:left;justify-content:space-between;border-radius:12px}
+dialog{overflow-y:auto;max-width:min(440px,90vw);max-height:90vh;border-radius:23px;color:#fffbeb;padding:25px;font-size:14px}
+dialog::backdrop{background:#17262173}dialog h2{margin:0 0 12px;font:400 27px Georgia,serif}dialog p{line-height:1.55}
+dialog a{color:#ffda9e}dialog b{color:var(--gold)}dialog button{background:#ffebc8;color:#1c332e;margin-top:19px;width:100%}dialog button:hover{background:white}
+#load{position:fixed;inset:0;background:#273932;display:grid;place-content:center;letter-spacing:.09em}
+@media(max-width:1120px){.guide .shift{display:none}.actions button{padding:0 10px}.tools button{padding:0 8px}#goal{top:10vh}}
+@media(max-width:890px){.guide{display:none}footer{justify-content:flex-end}.actions button span{display:none}#goal{top:4vh;left:37%;transform:none}#goal>span{display:none}#poses{bottom:calc(4vh + 54px)}}
+@media(max-width:650px){.brand b{font-size:11px}.brand{gap:5px}.brand svg{width:29px}.brand small{font-size:10px}.tools button{min-width:30px;padding:0 5px}#goal{top:11vh;left:3vw}.actions button{height:37px;padding:0 8px}.tools #slow{display:none}#hint{display:none}}
+#care{position:fixed;left:2.5vw;top:calc(3vh + 62px);display:grid;gap:1px;padding:8px;border-radius:16px;font-size:12px;pointer-events:none}
+#care button{display:grid;align-items:center;grid-template-columns:24px 50px 61px 21px;gap:7px;padding:0 7px;height:34px;border-radius:10px;text-align:left;pointer-events:none}
+.cursor #care button{pointer-events:auto}
+#care svg{width:23px;height:23px}
+#care span{height:4px;background:#ffffff28;border-radius:2px;overflow:hidden}
+#care i{height:100%;border:0;background:#ffbc72;border-radius:2px}
+#care small{text-align:right;color:#ffe1a9;font-size:11px}
+#hint{padding:7px 14px;background:#192922b8;border-radius:24px;bottom:8.5vh;letter-spacing:.015em}
+.local{pointer-events:none;position:fixed;transform:translate(-50%,-50%);background:#132620e8;border:1px solid #fff3;color:#ffe8b8;padding:5px 10px;font-size:11px;border-radius:16px}
+.clean #mapa,.clean #care,.clean #need{display:none}
+#need{position:fixed;top:0;left:0;pointer-events:none;filter:drop-shadow(0 3px 4px #18261e54);transform-origin:bottom center;will-change:transform,opacity}
+#need svg{width:59px;height:70px;display:block;overflow:visible}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:750px){#care{top:17vh;zoom:.88}#hint{display:block;max-width:95vw;white-space:normal;text-align:center;font-size:11px}#goal{top:10vh;left:3vw}}
+</style></head>
+<body>
+<canvas aria-label="Morgana no percurso de casa"></canvas>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="n-hunger" viewBox="0 0 40 40">
+  <g stroke="#653820" stroke-width="1.8" fill="#c77439">
+   <path d="M7 20q-2-6 4-7 0-5 6-4 5-6 9 1 6-1 6 5 5 1 1 6z"/>
+   <path d="M13 15q2-3 5-1m4 1q2-4 5-1"/>
+   <path fill="#f18a44" d="M7 19h26l3 11q0 3-4 3H8q-4 0-4-3z"/>
+   <rect x="4" y="17" width="32" height="5" rx="2.5" fill="#ffc279"/>
+  </g>
+  <path fill="#fff4cd" stroke="none" d="M20 26q4-4 5-.5 0 2-5 5-5-3-5-5 1-3.5 5 .5z"/>
+ </symbol>
+ <symbol id="n-thirst" viewBox="0 0 40 40">
+  <path d="M20 3C18 8 8 17 8 24a12 12 0 0 0 24 0C32 17 22 8 20 3Z" fill="#67d7eb" stroke="#165367" stroke-width="2.1"/>
+  <path d="M10 25q5 5 13 .5t7-1Q29 34 20 34T10 25" fill="#32a6d0" stroke="none"/>
+  <path d="M17 15q-5 6-4 10" stroke="#edffff" stroke-width="3.2"/>
+ </symbol>
+ <symbol id="n-stress" viewBox="0 0 40 40">
+  <path d="M4 26 9 20 5 10l10 3 5-9 5 9 10-3-4 10 5 6-9 1-7 9-7-9Z" fill="#ff9076" stroke="#913735" stroke-width="1.8"/>
+  <path d="M10 20c0-7 14-8 14 0s-13 4-9-2 16-2 14 4c-1 4-9 6-10 1s7-8 12-1" stroke="#652a35" stroke-width="2.45"/>
+ </symbol>
+ <symbol id="n-litter" viewBox="0 0 40 40">
+  <g stroke="#244f45" stroke-width="1.8">
+   <path fill="#a6d8a6" d="M3 22 8 14h24l5 8-3 10q0 2-3 2H9q-3 0-3-2z"/>
+   <path fill="#ffce84" d="M5 22q6-8 14-4 8-5 16 4z"/>
+   <path fill="#4ba78b" d="M4 23h32l-2 9q0 2-3 2H9q-3 0-3-2z"/>
+   <path fill="#e3eee1" d="m19 16 3-6 3 1 4-8q1-2 4 0l-5 10 3 2-3 6h-6z"/>
+   <path d="m23 14-1 2m4-1-1 2"/>
+   <path stroke="#e4ffe2" d="M13 28h14"/>
+  </g>
+ </symbol>
+</defs></svg>
+<div class="shade"></div><div id="pins"></div>
+<div id="need" role="img" hidden>
+ <svg viewBox="0 0 60 72" aria-hidden="true">
+  <g stroke="#244036" stroke-width="1.65" fill="#fff8e7">
+   <path d="M31 2C49 2 58 11 58 27S47 52 30 52C13 52 2 43 2 27S13 2 31 2Z"/>
+   <circle cx="35" cy="58.5" r="4.2"/>
+   <circle cx="29.5" cy="67.5" r="2.2"/>
+  </g>
+  <use width="43" height="43" x="8.5" y="5.5"/>
+ </svg>
+</div>
+<header><div class="brand"><svg viewBox="0 0 38 38"><path d="M6.2 18.5Q5 14 6 5.5Q7 4.3 14 10Q19 8.65 24 10Q31 4 32 5.5Q33.1 13 31.6 18.5M6.2 18.5Q3.5 22 4.1 25Q6 29 14.4 31L19 33L23.6 31Q32 29 34 25Q34.5 22 31.6 18.5M10.5 18Q12 21.7 15.3 21M27.5 18Q26 21.7 22.7 21M17.5 25L19 26L20.5 25M19 26V27.5M19 27.5L16.9 28.4M19 27.5L21.1 28.4"/></svg>
+<div><b>MORGANA</b><small id="status">Repouso</small></div></div>
+<div class="row tools">
+<button id="wide" title="Mapa da casa (F)" aria-label="Ver percurso"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14m6-12v14"/></svg></button>
+<button id="sound" title="Ligar ou silenciar (N)" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<button id="slow" title="Câmera lenta (L)">1×</button>
+<button id="pause" title="Pausar ou continuar (P)" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3"/></svg></button>
+<button id="home" title="Recomeçar (R)" aria-label="Recomeçar"><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1.2 7M4 4v6h6"/></svg></button>
+<button id="help" title="Controles e créditos (?)" aria-label="Ajuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01"/></svg></button>
+</div></header>
+<div id="goal"><span id="route">Prateleiras</span><div class="track"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="score">0 / 7</span></div>
+<div id="mapa" hidden></div>
+<aside id="care" class="glass" aria-label="Cuidados" hidden>
+ <button data-v="hunger" aria-label="Conferir símbolo de fome"><svg><use href="#n-hunger"/></svg>Fome<span><i></i></span><small>–</small></button>
+ <button data-v="thirst" aria-label="Conferir símbolo de sede"><svg><use href="#n-thirst"/></svg>Sede<span><i></i></span><small>–</small></button>
+ <button data-v="stress" aria-label="Conferir símbolo de estresse"><svg><use href="#n-stress"/></svg>Estresse<span><i></i></span><small>–</small></button>
+ <button data-v="litter" aria-label="Conferir símbolo da caixa de areia"><svg><use href="#n-litter"/></svg>Caixa<span><i></i></span><small>–</small></button>
+</aside>
+<div id="message" class="glass" role="status" hidden></div>
+<div id="hint">Espaço salta · Corra para ir mais longe</div>
+<footer><div class="guide"><kbd>W</kbd><kbd>S</kbd><span>Avançar e recuar</span><kbd>A</kbd><kbd>D</kbd><span>Virar</span><kbd class="shift">Shift</kbd><span class="shift">Correr</span><kbd>Espaço</kbd><span>Pular</span><kbd>Tab</kbd><span id="mouseLabel">Cursor</span><kbd>Q</kbd><span>Cuidados</span></div>
+<div class="actions row">
+<button id="voice" class="glass" title="Miar (M)"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>Miar</span></button>
+<button id="xray" class="glass" title="Esqueleto de animação (X)"><svg viewBox="0 0 24 24"><path d="M7 4H4v3M17 4h3v3M4 17v3h3M20 17v3h-3M7 8l10 8M17 8 7 16"/><circle cx="12" cy="12" r="3"/></svg><span>Raio X</span></button>
+<button id="rest" class="glass" title="Comportamentos (I)"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><use href="#paw"/></svg><span>Poses</span></button></div></footer>
+<div id="poses" class="glass" hidden>
+<button data-rest="auto">Automático <small>0</small></button><button data-rest="idle">Em pé <small>1</small></button>
+<button data-rest="sit">Sentar <small>2</small></button><button data-rest="groom">Tomar banho <small>3</small></button><button data-rest="lie">Deitar <small>4</small></button></div>
+<dialog id="manual" class="glass"><h2>De casa ao jardim</h2>
+<p>Mova o mouse para olhar ao redor. Para girar sem o limite da tela, clique uma vez na cena. <b>Esc</b> libera o cursor. <b>Tab</b> alterna entre câmera e cursor para fazer carinho ou mirar em um móvel. <b>T</b> volta para trás da Morgana.</p>
+<p><b>F</b> abre a planta. A cozinha fica à frente da copa. Vire à esquerda no hall para visitar o quarto e a lavanderia. Entre no banheiro pelo quarto. A caixa fica na lavanderia. Atravesse a sala para chegar ao quintal pela portinhola verde.</p>
+<p> <b>Q</b> mostra as necessidades. Quanto menor a barra, mais satisfeita está a Morgana. Aproxime-se de um objeto e segure <b>E</b> para comer, beber, usar a caixa ou arranhar.</p>
+<p>Um pensamento animado aparece quando a Morgana precisa de cuidado. Para conhecer os desenhos, abra <b>Q</b>, libere o cursor com <b>Tab</b> e clique nos símbolos com a Morgana parada.</p>
+<p>Toque <b>E</b> perto da bola ou do ratinho. Dando corda no rato, siga-o até alcançá-lo. Passe o mouse sobre a gata parada para fazer carinho. A portinhola abre quando você passa.</p>
+<p>Salte pelas sete prateleiras em ordem, em qualquer sentido, com até seis segundos entre pousos. O banco baixo em cada ponta inicia o percurso.</p>
+<p><b>W</b> avança e <b>S</b> recua. Use <b>A</b> ou <b>D</b> para virar com passos curtos. Combine com <b>W</b> para andar em curva. Segure <b>Shift</b> ao avançar para correr.</p>
+<p>Toque em <b>Espaço</b> ou <b>J</b> para saltar. Segure um pouco para ir mais longe. <b>Shift + Espaço</b> dá o salto de corrida, mesmo de saída. No ar, <b>A e D</b> ajustam o rumo e <b>S</b> freia.</p>
+<p>Avance com <b>W</b> até uma borda livre para descer. Combine <b>W + A</b> ou <b>W + D</b> para virar em movimento. Solte W e use A ou D para girar no lugar.</p>
+<p>Para subir em um móvel alto, passe o mouse sobre a marca até o nome aparecer e aperte <b>Espaço</b>. Fora da marca, o salto é livre.</p>
+<p>Avance com <b>W</b> contra o pufe ou o sisal da torre para subir. Solte para parar e use <b>S</b> para recuar. <b>C</b> solta o apoio. No mirante, <b>C</b> e depois <b>S</b> permitem descer pelo sisal. Nas bordas altas, vire na direção desejada e pule para descer.</p>
+<p>Você pode explorar à vontade. Os seis apoios contam em qualquer ordem.</p>
+<p>Use a roda para ajustar a distância ou <b>V</b> para aproximar a câmera. <b>X</b> mostra os ossos. <b>L</b> desacelera, <b>P</b> pausa, <b>R</b> recomeça e <b>H</b> esconde os controles.</p>
+<p><b>I</b> abre as poses e <b>0</b> reativa o descanso automático. <b>M</b> faz a Morgana miar e <b>N</b> alterna o som.</p>
+<small>Direção e personagem de <a href="https://github.com/darwimmusic" target="_blank" rel="noopener">darwimmusic</a>. Feito com Three.js, Blender, Game Studio e Codex. Materiais da <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven · CC0</a>. Referências de produção do Awesome Astra 3D e Playable Portfolio.</small>
+<small>Os três miados são gravações da própria Morgana, com redução de ruído. Ronronado em repetição de Peter Hull, <a href="https://commons.wikimedia.org/wiki/File:Cat_purring.ogg" target="_blank" rel="noopener">Cat purring</a> no Wikimedia Commons, sob <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</small>
+<button id="close">Voltar à Morgana</button></dialog>
+<div id="load" role="status">Preparando a casa da Morgana…</div>
+<script type="application/json" id="superficies">__MATERIAIS__</script>
+<script id="interior" type="application/octet-stream">__INTERIOR__</script>
+
+<script id="asset" type="application/octet-stream">__GATO__</script>
+<script id="sound-meow" type="application/octet-stream">__MIAU__</script>
+<script id="sound-purr" type="application/octet-stream">__PURR__</script>
+<script>__JS__</script></body></html>
+
